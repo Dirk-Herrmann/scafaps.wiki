@@ -25,6 +25,7 @@ There are several reasons why false positives can occur:
 * Some code constructs are suspicious but still have valid uses.  For example, in C++, constructors with just one argument should typically be marked with the keyword `explicit`.  Some SCA tools will therefore report the lack of the keyword `explicit`, because it is likely an omission.  It can, nevertheless, depending on the semantics of the types involved, be a valid design decision _not_ to mark the constructor as `explicit`.  The SCA tools, however, can not distinguish these cases.
 * Some improvements are only relevant for parts of the code.  For example, performance improvements may be less relevant for test code than for production code.  Portability improvements may be irrelevant for hardware driver code etc.
 * Certain warnings are about coding style or conventional aspects.  For many programming languages there exist several popular coding styles, and choosing one means the code will fail the checks for the adherence to the others.
+* Some industry coding standards come with rule sets that contain rules which appear to be defined on purely hypothetical basis.  See for example two independent studies on the effectiveness of some [MISRA-C](https://en.wikipedia.org/wiki/MISRA_C#Criticism) rules.
 * Sometimes the risk of changing the code can be considered too high.  For example, if the warning indicates a piece of code that could be changed to improve readability, changing the code might result in a bug.
 * The code to which the warning refers is not subject to changes.  This can happen in case of third party code which has to be part of the analysis.
 
@@ -49,6 +50,8 @@ Since false positives are known to have the aforementioned problems, most tools 
 Warnings about code from selected source files can be excluded from the analysis in a tool's configuration.  This allows to include third party files in the analysis without getting warnings for them that cannot be fixed anyway.
 
 Certain checks and the resulting warnings can be completely disabled in a tool's configuration.  This is a plausible approach if the warning is about stylistic or conventional aspects, and the code follows a different style / convention.  With a bit of effort it is possible to use such a feature in a way that different configurations can be used for different source files.  Then, different architectural parts can be handled differently, test code can be handled specially etc.
+
+Different tool configurations can also be used to perform analyses for different purposes: The primary configuration will likely be some developer focused configuration for analyses to be run on every code change.  In contrast, an analysis result meant to be shown in management risk reports may select warnings only that indicate potential functional problems, and therefore leave out warnings aiming at improved readability, maintainability etc.  In certain cases, like, when hunting a hard-to-find bug, developers may want to run an analysis that shows _all_ potential problems, even ones that have been excluded before.
 
 
 #### Special Syntax
