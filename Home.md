@@ -6,7 +6,7 @@
 
 Static Code Analysis (SCA) is one of the techniques that are applied to detect potential problems in software code.  In contrast to dynamic analysis techniques, during SCA the software is not executed.  With SCA, potential problems are identified on source code level by some means of formal analysis of the code.  SCA is typically performed with the help of dedicated tools.  These tools usually perform a number of different checks on the source code, and, as the result of their analysis, the tools report a list of "warnings".
 
-Many of the checks intend to identify functional problems in the code, but there can also be checks to identify non-functional problems, like, code constructs that limit portability, have bad performance or make the code less readable.  There will likely be some checks that look for typical omissions in the code, but also checks that identify code constructs which indicate that the author likely misunderstood subtle aspects of the programming language.
+Many of the checks intend to identify functional problems in the code, but there can also be checks to identify non-functional problems, like, code constructs that limit portability, have bad performance or make the code less readable.  There will likely be some checks that look for typical omissions in the code, but also checks that identify code constructs which indicate that the author of the code likely misunderstood subtle aspects of the programming language.
 
 For many programming languages, different SCA tools are available.  The different tools vary with respect to which potential problems they are aiming to find, and how precise their respective analysis is: Some problems can only be found with one tool or a small set of tools, while there are also problems that are found by practically every tool.  However, there is no single tool that is capable of finding all potential problems with the maximum level of precision.  It is therefore generally recommended to use a set of tools such that a larger set of problems can be found.
 
@@ -56,9 +56,7 @@ Warnings about code from selected source files can be excluded from the analysis
 
 Certain checks and the resulting warnings can be completely disabled in a tool's configuration.  This is a plausible approach if some warnings do not appear to be helpful at all, for example if the warning is about stylistic or conventional aspects, and the code follows a different style / convention.  With a bit of effort it is possible to use such a feature in a way that different configurations can be used for different source files.  Then, different architectural parts can be handled differently, test code can be handled specially etc.
 
-Some tools have fairly sophisticated configuration possibilities which can suppress warnings under specific circumstances, for example when occurring in combination with certain symbols ... FIXME - add more about these options.
-
-Different tool configurations can also be used to perform analyses for different purposes: The primary configuration will likely be some developer focused configuration for analyses to be run on every code change.  In contrast, an analysis result meant to be shown in management risk reports may select warnings only that indicate potential functional problems, and therefore leave out warnings aiming at improved readability, maintainability etc.  In certain cases, like, when hunting a hard-to-find bug, developers may want to run an analysis that shows _all_ potential problems, even ones that have been analyzed and excluded as not relevant before.
+Some tools have fairly sophisticated configuration possibilities which can suppress warnings under specific circumstances, for example when occurring in combination with certain symbols, macros, standard library functions etc.
 
 
 #### Special Syntax
@@ -81,3 +79,12 @@ Issues: cryptic comments, comments accumulate for different tools, comments can 
 
 
 
+## Objectives
+
+Support different static analysis tools, given that they produce textual output
+
+Support that users apply static code analysis on the same code with different configurations:
+* High frequent, fully automated analyses to be run on every code change, performed with a selection of relevant checks.
+* Low frequent analysis with additional warnings, also used to fine tune the selection of warnings for all scenarios.
+* Need base analysis with many warnings, e.g. when hunting a hard-to-find bug - in such a case developers may want to run an analysis that shows _all_ potential problems, even ones that have been analyzed and excluded as not relevant before.
+* Analysis for management risk reports only performing checks that can indicate potential functional problems, and therefore leave out warnings aiming at improved readability, maintainability etc.
