@@ -49,7 +49,9 @@ Since false positives are known to have the aforementioned problems, most tools 
 
 Warnings about code from selected source files can be excluded from the analysis in a tool's configuration.  This allows to include third party files in the analysis without getting warnings for them that cannot be fixed anyway.
 
-Certain checks and the resulting warnings can be completely disabled in a tool's configuration.  This is a plausible approach if the warning is about stylistic or conventional aspects, and the code follows a different style / convention.  With a bit of effort it is possible to use such a feature in a way that different configurations can be used for different source files.  Then, different architectural parts can be handled differently, test code can be handled specially etc.
+Certain checks and the resulting warnings can be completely disabled in a tool's configuration.  This is a plausible approach if some warnings do not appear to be helpful at all, for example if the warning is about stylistic or conventional aspects, and the code follows a different style / convention.  With a bit of effort it is possible to use such a feature in a way that different configurations can be used for different source files.  Then, different architectural parts can be handled differently, test code can be handled specially etc.
+
+Some tools have fairly sophisticated configuration possibilities which can suppress warnings under specific circumstances, for example when occurring in combination with certain symbols ... FIXME - add more about these options.
 
 Different tool configurations can also be used to perform analyses for different purposes: The primary configuration will likely be some developer focused configuration for analyses to be run on every code change.  In contrast, an analysis result meant to be shown in management risk reports may select warnings only that indicate potential functional problems, and therefore leave out warnings aiming at improved readability, maintainability etc.  In certain cases, like, when hunting a hard-to-find bug, developers may want to run an analysis that shows _all_ potential problems, even ones that have been analyzed and excluded as not relevant before.
 
@@ -61,9 +63,16 @@ Some tools provide means to write code in a slightly modified way, which is mean
 One problem is that these forms are not standardized.  However, the languages have evolved over time such that more such hints can be given in a standardized form.  Examples in C++ are the addition of the `override` keyword, various attributes like `[[noreturn]]` etc.
 
 
+#### Separate Classification Storage
+
+
 #### Suppression Comments
 
-Many tools allow to add specific comments to the code to suppress the output of specific warnings.
+Many tools allow to add specific comments to the code to suppress the output of specific warnings.  
+- line comments
+- section comments
+Issues: cryptic comments, comments accumulate for different tools, comments can become outdated relative to code (remain unnecessarily, suppress issues that were no problem before but are now), comments can lull the reviewers, 
 
 
-#### Separate Classification Storage
+
+
