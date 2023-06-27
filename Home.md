@@ -4,7 +4,9 @@
 
 ### Static Code Analysis
 
-Static Code Analysis (SCA) is one of the techniques that are applied to detect potential problems in software code.  In contrast to dynamic analysis techniques, during SCA the software is not executed.  With SCA, potential problems are identified on source code level by some means of formal analysis of the code.  SCA is typically performed with the help of dedicated tools.  As result of their analysis, the tools report a list of "warnings".
+Static Code Analysis (SCA) is one of the techniques that are applied to detect potential problems in software code.  In contrast to dynamic analysis techniques, during SCA the software is not executed.  With SCA, potential problems are identified on source code level by some means of formal analysis of the code.  SCA is typically performed with the help of dedicated tools.  These tools usually perform a number of different checks on the source code, and, as the result of their analysis, the tools report a list of "warnings".
+
+Many of the checks intend to identify functional problems in the code, but there can also be checks to identify non-functional problems, like, code constructs that limit portability, have bad performance or make the code less readable.  There will likely be some checks that look for typical omissions in the code, but also checks that identify code constructs which indicate that the author likely misunderstood subtle aspects of the programming language.
 
 For many programming languages, different SCA tools are available.  The different tools vary with respect to which potential problems they are aiming to find, and how precise their respective analysis is: Some problems can only be found with one tool or a small set of tools, while there are also problems that are found by practically every tool.  However, there is no single tool that is capable of finding all potential problems with the maximum level of precision.  It is therefore generally recommended to use a set of tools such that a larger set of problems can be found.
 
@@ -37,7 +39,10 @@ The occurrence of false positives is a problem because of the following reasons:
 * Each false positive requires some effort to be identified as such.
 * If the amount of false positives gets too high, the true positives can get lost in the shuffle: After reviewing twenty times a warning and identifying it each time as a false positive, chances are that the review of the twenty-first is not done very thoroughly any more.
 * The ratio of false positives increases over time: After the first round of SCA, when the true positives have been fixed but the code related to the false positives has not been touched, the false positives will still be reported in subsequent rounds of SCA.
-* Developers can feel obliged to change their code just to get rid of the warning.  This can result in code that is worse than before.  Unfortunately, this is a very common behavior: partly because some developers trust the SCA tools blindly, partly because developers want to get rid of warnings also because of the aforementioned problems with false positives, partly because some organizations put pressure on teams based on the number of warnings issued by the SCA tools.
+* Developers can feel obliged to change their code just to get rid of the warning.  This can result in code that is worse than before.  Unfortunately, this is a very common behavior:
+  * partly because some developers trust the SCA tools blindly,
+  * partly because developers want to get rid of warnings also because of the aforementioned problems with false positives,
+  * partly because some organizations put pressure on teams based on the number of warnings issued by the SCA tools.
 
 
 ### Suppression Techniques
