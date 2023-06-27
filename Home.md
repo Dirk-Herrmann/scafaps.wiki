@@ -13,7 +13,7 @@ Note that, since most compilers and interpreters are also capable of identifying
 
 ### False Positives
 
-One fundamental problem of static code analysis is, that among the warnings that are reported are "false positives".  The term false positive in the context of scafaps indicates the following situation: An SCA tool issues a warning about a piece of source code, but the developers take the informed decision that the source code is good as it is.
+One fundamental problem of static code analysis is, that among the warnings that are reported are "false positives".  The term false positive in the context of scafaps indicates the following situation: An SCA tool issues a warning about a piece of source code, but the developers take the informed decision that the source code shall be left as it is.
 
 
 #### Reasons
