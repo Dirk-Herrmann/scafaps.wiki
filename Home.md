@@ -6,7 +6,7 @@
 
 Static Code Analysis (SCA) is one of the techniques that are applied to detect potential problems in software code.  In contrast to dynamic analysis techniques, during SCA the software is not executed.  With SCA, potential problems are identified on source code level by some means of formal analysis of the code.  SCA is typically performed with the help of dedicated tools.  As result of their analysis, the tools report a list of "warnings".
 
-For many programming languages, different SCA tools are available.  The different tools vary with respect to which potential problems they are aiming to find, and how precise their respective analysis is: Some problems can only be found with one tool or a small set of tools, while there are also problems that are found by practically every tool.  However, there is no single tool that is capable of finding all potential problems with the maximum level of preciseness.  It is therefore generally recommended to use a set of tools such that a larger set of problems can be found.
+For many programming languages, different SCA tools are available.  The different tools vary with respect to which potential problems they are aiming to find, and how precise their respective analysis is: Some problems can only be found with one tool or a small set of tools, while there are also problems that are found by practically every tool.  However, there is no single tool that is capable of finding all potential problems with the maximum level of precision.  It is therefore generally recommended to use a set of tools such that a larger set of problems can be found.
 
 Note that, since most compilers and interpreters are also capable of identifying and reporting certain problems in the code, they also classify as static code analysis tools in this respect.
 
@@ -24,19 +24,43 @@ There are several reasons why false positives can occur:
 * The depth of analysis can be insufficient.  For example, a tool might report a potential arithmetic overflow for some expression in the code, although it can be seen from the surrounding code that the values that can occur will never lead to an overflow.
 * Some code constructs are suspicious but still have valid uses.  For example, in C++, constructors with just one argument should typically be marked with the keyword `explicit`.  Some SCA tools will therefore report the lack of the keyword `explicit`, because it is likely an omission.  It can, nevertheless, depending on the semantics of the types involved, be a valid design decision _not_ to mark the constructor as `explicit`.  The SCA tools, however, can not distinguish these cases.
 * Some improvements are only relevant for parts of the code.  For example, performance improvements may be less relevant for test code than for production code.  Portability improvements may be irrelevant for hardware driver code etc.
-* Certain warnings are about coding style.  For many programming languages there exist several popular coding styles, and choosing one means the code will fail the checks for the adherence to the others.
+* Certain warnings are about coding style or conventional aspects.  For many programming languages there exist several popular coding styles, and choosing one means the code will fail the checks for the adherence to the others.
 * Sometimes the risk of changing the code can be considered too high.  For example, if the warning indicates a piece of code that could be changed to improve readability, changing the code might result in a bug.
+* The code to which the warning refers is not subject to changes.  This can happen in case of third party code which has to be part of the analysis.
 
 
 #### Problems
 
 The occurrence of false positives is a problem because of the following reasons:
 
-* False positives require some effort to be identified as such.
-* If the amount of false positives gets too high, the true positives can get lost in the shuffle: After reviewing twenty times a warning and identifying it each time as a false positive, chances are that the review of the twenty-first is not any more done thoroughly.
-* Developers can feel obliged to change their code just to get rid of the warning.  This can result in code that is worse than before.
+* Each false positive requires some effort to be identified as such.
+* If the amount of false positives gets too high, the true positives can get lost in the shuffle: After reviewing twenty times a warning and identifying it each time as a false positive, chances are that the review of the twenty-first is not done very thoroughly any more.
 * The ratio of false positives increases over time: After the first round of SCA, when the true positives have been fixed but the code related to the false positives has not been touched, the false positives will still be reported in subsequent rounds of SCA.
+* Developers can feel obliged to change their code just to get rid of the warning.  This can result in code that is worse than before.  Unfortunately, this is a very common behavior: partly because some developers trust the SCA tools blindly, partly because developers want to get rid of warnings also because of the aforementioned problems with false positives, partly because some organizations put pressure on teams based on the number of warnings issued by the SCA tools.
 
 
 ### Suppression Techniques
 
+Since false positives are known to have the aforementioned problems, most tools provide means to inhibit the issuing of selected warnings in different circumstances:
+
+
+#### Tool Configuration
+
+Warnings about code from selected source files can be excluded from the analysis in a tool's configuration.  This allows to include third party files in the analysis without getting warnings for them that cannot be fixed anyway.
+
+Certain checks and the resulting warnings can be completely disabled in a tool's configuration.  This is a plausible approach if the warning is about stylistic or conventional aspects, and the code follows a different style / convention.  With a bit of effort it is possible to use such a feature in a way that different configurations can be used for different source files.  Then, different architectural parts can be handled differently, test code can be handled specially etc.
+
+
+#### Special Syntax
+
+Some tools provide means to write code in a slightly modified way, which is meant as an indication by the developer that the respective code construct is used intentionally.  For example, some tools accept a comment `/* fallthrough */` in C or C++ code as indication for an intentional omission of a `break` statement between two `switch` clauses.  Or, by adding another pair of parentheses, an assignment in an `if` condition can be marked as intentional: `if ((x = y + 1)) ...`.
+
+One problem is that these forms are not standardized.  However, the languages have evolved over time such that more such hints can be given in a standardized form.  Examples in C++ are the addition of the `override` keyword, various attributes like `[[noreturn]]` etc.
+
+
+#### Suppression Comments
+
+Many tools allow to add specific comments to the code to suppress the output of specific warnings.
+
+
+#### Separate Classification Storage
