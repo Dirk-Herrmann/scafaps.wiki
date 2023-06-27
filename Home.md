@@ -79,6 +79,15 @@ Many tools allow to add specific comments to the code to suppress the output of 
 Issues: cryptic comments, comments accumulate for different tools, comments can become outdated relative to code (remain unnecessarily, suppress issues that were no problem before but are now), comments can lull the reviewers, 
 
 
+### Problems with Suppression Comments
+
+* Clutter the code, as they are often not human readable
+* Need to be added for each tool separately as there is no standard, adding a new tool or switching between tools gets difficult, cleaning the code from the suppression warnings of the dismissed tool is a horror
+* Can get outdated:
+  * Possibly the problem has disappeared due to a code change.
+  * The tool configuration may have changed such that the respective check is no longer active.
+  * The code may have changed such that now the false positive has become a true positive - but since the suppression comment is still there, no warning will be generated.  This scenario makes it clear that in case of changes to the code, existing suppressions should be revoked and the code should be checked again.
+* Distract reviewers - suppressions give the impression of the code already being sanctioned.
 
 
 ## Objectives
@@ -119,4 +128,10 @@ Users shall be able to apply the same SCA tool on the same code with different c
 * Analysis for management risk reports only performing checks that can indicate potential functional problems, and therefore leave out warnings aiming at improved readability, maintainability etc.
 
 
-#### 
+#### Workflow
+
+It shall be easy to maintain the configuration files (removing, adding, updating suppressions)
+* scafaps shall provide location information whenever some suppression fails
+* scafaps shall support in the creation of configuration files from actual SCA tool output
+
+It shall be possible to add explanations to the suppressions in the configuration files
