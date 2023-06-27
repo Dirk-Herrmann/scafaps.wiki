@@ -81,6 +81,7 @@ Issues: cryptic comments, comments accumulate for different tools, comments can 
 
 ### Problems with Suppression Comments
 
+* Are lightheartedly added to the code by developers because they make it easy to get rid of undesired warnings.  All other approaches are typically more difficult
 * Clutter the code, as they are often not human readable
 * Need to be added for each tool separately as there is no standard, adding a new tool or switching between tools gets difficult, cleaning the code from the suppression warnings of the dismissed tool is a horror
 * Can get outdated:
