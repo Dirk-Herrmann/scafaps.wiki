@@ -63,10 +63,12 @@ Some tools have fairly sophisticated configuration possibilities which can suppr
 
 Some tools provide means to write code in a slightly modified way, which is meant as an indication by the developer that the respective code construct is used intentionally.  For example, some tools accept a comment `/* fallthrough */` in C or C++ code as indication for an intentional omission of a `break` statement between two `switch` clauses.  Or, by adding another pair of parentheses, an assignment in an `if` condition can be marked as intentional: `if ((x = y + 1)) ...`.
 
-One problem is that these forms are not standardized.  However, the languages have evolved over time such that more such hints can be given in a standardized form.  Examples in C++ are the addition of the `override` keyword, various attributes like `[[noreturn]]` etc.
+One problem is that these forms are not standardized.  However, the languages have evolved over time such that more such hints can be given in a standardized form.  Examples in C++ are the addition of the `override` keyword, various attributes like `[[fallthrough]]`, `[[noreturn]]`, etc.
 
 
 #### Separate Classification Storage
+
+At least one tool I am aware of stores the warnings together with some information about the related code in a central data base.  The result of the evaluation of the warnings by the developers is then added as extra information to the data base.  Warnings marked as false positives in the data base will then not be presented to the developers in subsequent analysis runs.  In fact, the information about the warnings in the data base is represented in a form that allows the tool to keep track of certain kinds of changes to the source code.  Like, if due to some additions to the code the lines of a warning change, the tool is still capable to identify the warning at its new position as the same warning and therefore also honor any previous decisions about it status as false positive.
 
 
 #### Suppression Comments
