@@ -81,10 +81,40 @@ Issues: cryptic comments, comments accumulate for different tools, comments can 
 
 ## Objectives
 
-Support different static analysis tools, given that they produce textual output
+### Main Objective
 
-Support that users apply static code analysis on the same code with different configurations:
+The main objective of scafaps is, to make it unnecessary to clutter the source code with suppression comments of the various SCA tools.  The general assumption is, that all the other possibilities of the SCA tools to eliminate false positives are exploited, like, tool configuration files, command line options etc.  Scafaps can then be used to handle the remaining false positives.
+
+The basic idea of scafaps is to maintain some additional information aside of the actual code.  For example, for some source code file `F`, analysed with tool `T` in configuration `C`, there could be a file `F.T.C.suppress`.  Then, the output of the analysis of `F` with SCA tool `T` with configuration `C` would be passed through scafaps, where scafaps would get `F.T.C.suppress` as suppression information.  Scafaps would filter out all warnings that are listed in `F.T.C.suppress`, such that only additional or modified warnings would remain.
+
+
+### Detailed Objectives
+
+#### Filtering of known false positives
+
+From textual output of static analysis tools, known and configured false positive warnings shall be filtered out.
+
+
+#### Changes in the set of warnings
+
+Newly occurring warnings (e.g. because of code changes, changes of the SCA tool configuration, SCA tool updates) for which no suppression is configured shall not be filtered out.
+
+Certain irrelevant modifications, like, insertion or deletion of lines before some piece of code with the false positive warning, shall be handled gracefully such that the suppression still works.
+
+Relevant modifications, like, changes within an arithmetic expression, shall result in the respective suppression to fail, that is, such a warning shall not be filtered out.
+
+TBC: For the case that a warning disappears from the SCA tool output... (to be defined)
+
+
+#### Different tools and configurations
+
+Different static analysis tools shall be supported, given that they produce textual output.  Ideally, the tools produce deterministic output.  Whether also non-deterministic output can occur in practice and can then be supported will be analysed along the way.
+
+Users shall be able to apply the same SCA tool on the same code with different configurations:
 * High frequent, fully automated analyses to be run on every code change, performed with a selection of relevant checks.
 * Low frequent analysis with additional warnings, also used to fine tune the selection of warnings for all scenarios.
 * Need base analysis with many warnings, e.g. when hunting a hard-to-find bug - in such a case developers may want to run an analysis that shows _all_ potential problems, even ones that have been analyzed and excluded as not relevant before.
 * Analysis for management risk reports only performing checks that can indicate potential functional problems, and therefore leave out warnings aiming at improved readability, maintainability etc.
+
+
+#### 
