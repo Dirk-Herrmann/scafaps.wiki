@@ -73,22 +73,53 @@ At least one tool I am aware of stores the warnings together with some informati
 
 #### Suppression Comments
 
-Many tools allow to add specific comments to the code to suppress the output of specific warnings.  
-- line comments
-- section comments
-Issues: cryptic comments, comments accumulate for different tools, comments can become outdated relative to code (remain unnecessarily, suppress issues that were no problem before but are now), comments can lull the reviewers, 
+Many tools allow to add specific comments to the code to suppress the output of specific warnings.  The following examples show possibilities to suppress warnings on single lines:
+* Clang-Tidy
+  ```lang-c
+  Foo(double param); // NOLINT(google-explicit-constructor, google-runtime-int)
+  ```
+* PC-Lint
+  ```lang-c
+  foo(bar); //lint !e123
+  ```
+
+There are also possibilities to disable warnings for whole regions of code.  This can be useful if a certain construct is used by design frequently in some area of code.  It can even be necessary if there are warnings that are not related to a single line, but, for example, to a whole function or class.
+* Clang-Tidy
+  ```lang-c
+  // NOLINTBEGIN(*-avoid-c-arrays)
+  int array[10];
+  // NOLINTEND(*-avoid-c-arrays)
+  ```
+* PC-Lint
+  ```lang-c
+  /*lint -save -e123 */
+  foo(bar);
+  /*lint -restore */ 
+  ```
+
+The possibilities to describe suppressions in comments can be similarly sophisticated as they can be for the tool configurations.
 
 
 ### Problems with Suppression Comments
 
-* Are lightheartedly added to the code by developers because they make it easy to get rid of undesired warnings.  All other approaches are typically more difficult
-* Clutter the code, as they are often not human readable
-* Need to be added for each tool separately as there is no standard, adding a new tool or switching between tools gets difficult, cleaning the code from the suppression warnings of the dismissed tool is a horror
-* Can get outdated:
-  * Possibly the problem has disappeared due to a code change.
+The possibility to suppress specific warnings directly at the location in the code that is causing them seems like a perfect solution to the problem.  It is easy to do - changing configuration files or SCA tool command line options can be more difficult.  It is also a very precise way of suppressing a specific warning at a specific location in the code.  It may even be the only way to do such a specific suppression: On the command line or in the configuration file, suppressions will likely have to be more general, like, completely deactivating a whole check, or deactivating a check in a whole file or the like.  Therefore, the possibility to add suppression comments is very frequently used by developers when applying SCA to their code.
+
+Despite the aforementioned benefits, there are unfortunately also a lot of drawback of adding suppression comments to the source code:
+* The comments add clutter to the code.  This would be bad enough even if the comments would provide some useful information to a human reader.  But, as the examples show, the suppression comments are often not human readable at all.  The problem gets worse when more checks are activated, particularly the more checks are activated that indicate code constructs which "typically" are problematic.  There are examples for code pieces where the amount of suppression comments severely reduces the code's readability.  My impression is that there is also more hesitation to perform refactoring on code with lots of suppression comments...
+* This problem gets worse if several SCA tools are used, because the suppression comments have to be added for each tool separately as there is no standard.  Adding a new tool to a team's process or switching between tools gets more difficult each time.  Dropping a tool and cleaning the code from the suppression warnings of the dismissed tool is a horror.
+* Once in the code, the comments tend to stay untouched.  This is also because they do not convey their meaning to the developers, who can not easily maintain them together with the associated code.  As a consequence, the comments can get outdated:
+  * Possibly the code construct that caused the warning has disappeared due to a code change.
   * The tool configuration may have changed such that the respective check is no longer active.
-  * The code may have changed such that now the false positive has become a true positive - but since the suppression comment is still there, no warning will be generated.  This scenario makes it clear that in case of changes to the code, existing suppressions should be revoked and the code should be checked again.
-* Distract reviewers - suppressions give the impression of the code already being sanctioned.
+  * The code may have changed such that now the false positive has become a true positive.  This is the worst situation, because despite of the fact that the SCA tool could in principle detect the problem, no warning will be shown due to the suppression comment.  Moreover, this can even fool a human reviewer who detects the problem, but sees that specific suppression comment.
+
+Particularly that last scenario with the suppressed true positive warning due to the outdated suppression comment makes it clear that, in case of changes to the code, existing suppression comments should be revoked and the code should be checked again.  Sad to say, I have never seen this happen in practice.
+
+
+### Conclusion
+
+While static code analysis is an extremely helpful quality improvement activity, the handling of false positives is still a problem.  Particularly the tendency to have more and more suppression warnings added to the code is a severe drawback: SCA should have the effect that the quality of the code improves - but one important quality dimension, i.e. readability, can actually suffer.
+
+Therefore, scafaps aims at providing a different and hopefully better approach to handling false positives.
 
 
 ## Objectives
