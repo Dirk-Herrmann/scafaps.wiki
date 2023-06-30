@@ -5,6 +5,9 @@ The suppression file contains lines, each of which contains a regexp.
 The output lines are matched against the regexp lines.
 
 The matching uses an algorithm similar to diff.
+  See [Longest Common Subsequence](https://en.wikipedia.org/wiki/Longest_common_subsequence) for a basic algorithm,
+  and [Hunt-Szymanski-Algorithm](https://en.wikipedia.org/wiki/Hunt%E2%80%93Szymanski_algorithm) for an optimization,
+  and [the paper from Hunt and Szymanski](https://cse.hkust.edu.hk/mjg_lib/bibs/DPSu/DPSu.Files/HuSz77.pdf) with their description of the algorithm.
 
 
 # Extensions:
