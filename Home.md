@@ -29,7 +29,7 @@ There are several reasons why false positives can occur:
 * Certain warnings are about coding style or conventional aspects.  For many programming languages there exist several popular coding styles, and choosing one style means the code will fail the checks for the adherence to the other styles.
 * Some industry coding standards come with rule sets that contain rules which appear to be defined on purely hypothetical basis.  See for example two independent studies on the effectiveness of some [MISRA-C](https://en.wikipedia.org/wiki/MISRA_C#Criticism) rules.
 * Sometimes the risk of changing the code can be considered too high.  For example, some warnings indicate code constructs that could be changed to improve readability - however, applying changes always bears the risk to introduce a bug.  Thus is can be decided that the respective change will not (yet) be applied, but rather in a later, less critical project phase.
-* The code to which the warning refers is not subject to changes.  This can happen in case of third party code which has to be part of the analysis.
+* The code to which the warning refers is not subject to changes.  This can happen in case of third party code which has to be part of the analysis.  Another scenario is generated code.
 
 
 #### Problems
