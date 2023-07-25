@@ -25,7 +25,7 @@ See [Longest Common Subsequence](https://en.wikipedia.org/wiki/Longest_common_su
 
 ACCEPTED: The suppression file can contain comment lines.  This can be helpful to explain why a certain output is expected and classified as false positive.  Obviously, this would in many cases be made explicit within the source code itself, but there could be reasons to also mention this in the suppression file.
 
-ACCEPTED: The suppression file can contain pre-defined regexps to simplify the creation of the regexp and also make it more readable.  For example, `%path%` could be used in the suppression file and automatically replaced by `(/[a-zA-Z0-9_-]*)*/` or some better regexp.  Possibly the set of %\<name>% tags could even be defined by the user.  Candidates for pre-defined names are `%path%`, `%indent%`, `%comment%`, `%string%`, `%number%`, `%full-line%`, ...
+ACCEPTED: The suppression file can contain pre-defined regexps to simplify the creation of the regexp and also make it more readable.  For example, `%path%` could be used in the suppression file and automatically replaced by `(/[a-zA-Z0-9_-]*)*/` or some better regexp.  Possibly the set of %\<name>% tags could even be defined by the user.  Candidates for pre-defined names are `%path%`, `%indent%`, `%comment%`, `%string%`, `%number%`, `%full-line%`, ...  If actually the sequence `%path%` shall be matched, then this can easily be achieved by quoting the `%`, as `%path\%`.
 
 REJECTED: The suppression file can contain a shebang line.  This would allow to treat the suppression file as an executable, starting scafaps as the interpreter of the suppression file.  As of now it is not apparent in which circumstances this feature would be helpful.
 
