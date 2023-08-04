@@ -10,12 +10,12 @@ Many of the checks intend to identify functional problems in the code, but there
 
 For many programming languages, different SCA tools are available.  The different tools vary with respect to which potential problems they are aiming to find, and how precise their respective analysis is: Some problems can only be found with one tool or a small set of tools, while there are also problems that are found by practically every tool.  However, there is no single tool that is capable of finding all potential problems with the maximum level of precision.  It is therefore generally recommended to use a set of tools such that a larger set of problems can be found.
 
-Note that, since most compilers and interpreters are also capable of identifying and reporting certain problems in the code, they also classify as static code analysis tools in this respect.
+Note that, since most compilers and interpreters are also capable of identifying and reporting certain problems in the code (by issuing the so-called compiler-warnings), they also classify as static code analysis tools in this respect.
 
 
 ### False Positives
 
-One fundamental problem of static code analysis is, that among the warnings that are reported are "false positives".  The term false positive in the context of scafaps indicates the following situation: An SCA tool issues a warning about a piece of source code, but the developers take the informed decision that the source code shall be left as it is.
+One fundamental problem of static code analysis is that among the warnings that are reported are "false positives".  The term false positive in the context of scafaps indicates the following situation: An SCA tool issues a warning about a piece of source code, but the developers take the informed decision that the source code shall be left as it is.
 
 
 #### Reasons
@@ -23,9 +23,9 @@ One fundamental problem of static code analysis is, that among the warnings that
 There are several reasons why false positives can occur:
 
 * The analysis of the SCA tool may be just buggy.  For example, the tool claims to have identified some suspicious construct in the code, but the code does not contain that construct.  Such bugs are surprisingly often in SCA tools.
-* The depth of analysis can be insufficient.  For example, a tool might report a potential arithmetic overflow for some expression in the code, although it can be seen from the surrounding code that the values that can occur will never lead to an overflow.
-* Some code constructs are suspicious but still have valid uses.  For example, in C++, constructors with just one argument should typically be marked with the keyword `explicit`.  Some SCA tools will therefore report the lack of the keyword `explicit`, because it is likely an omission.  It can, nevertheless, depending on the semantics of the types involved, be a valid design decision _not_ to mark the constructor as `explicit`.  The SCA tools, however, can not distinguish these cases.
-* Some improvements are only relevant for parts of the code.  For example, performance improvements may be less relevant for test code than for production code.  Portability improvements may be irrelevant for code of a hardware driver etc.
+* The depth of analysis can be insufficient.  For example, a tool might report a potential arithmetic overflow for some expression in the code, although it can be seen from the surrounding code that the values that can actually occur at run-time will never lead to an overflow.
+* Some code constructs are suspicious but still have valid uses.  For example, in C++, constructors with just one argument should typically be marked with the keyword `explicit`.  Some SCA tools will therefore report the lack of the keyword `explicit`, because it is likely an omission.  It can, nevertheless, depending on the semantics of the types involved, be a valid design decision _not_ to mark the constructor as `explicit`.  The SCA tools, however, can not distinguish whether the keyword `explicit` was forgotten or left out by design.
+* Some improvements suggested by SCA tools are only relevant for parts of the code.  For example, performance improvements may be less relevant for test code than for production code.  Portability improvements may be irrelevant for code of a hardware driver etc.
 * Certain warnings are about coding style or conventional aspects.  For many programming languages there exist several popular coding styles, and choosing one style means the code will fail the checks for the adherence to the other styles.
 * Some industry coding standards come with rule sets that contain rules which appear to be defined on purely hypothetical basis.  See for example two independent studies on the effectiveness of some [MISRA-C](https://en.wikipedia.org/wiki/MISRA_C#Criticism) rules.
 * Sometimes the risk of changing the code can be considered too high.  For example, some warnings indicate code constructs that could be changed to improve readability - however, applying changes always bears the risk to introduce a bug.  Thus is can be decided that the respective change will not (yet) be applied, but rather in a later, less critical project phase.
@@ -47,12 +47,12 @@ The occurrence of false positives is a problem because of the following reasons:
 
 ### Suppression Techniques
 
-Since false positives are known to have the aforementioned problems, most tools provide means to inhibit the issuing of selected warnings in different circumstances:
+Since false positives are known to have the aforementioned problems, most tools provide means to inhibit the issuing of selected warnings in specific circumstances:
 
 
 #### Tool Configuration
 
-Warnings about code from selected source files can be excluded from the analysis in a tool's configuration.  This allows to include third party files in the analysis without getting warnings for them that cannot be fixed anyway.
+The output of warnings that refer to certain source files can be suppressed in a tool's configuration.  This allows to have system files or third party files included in the analysis (which can even be necessary for the analysis to be performed), but without getting warnings for these files: these warnings would typically not be helpful anyway, because system or third party files usually cannot be fixed.
 
 Certain checks and the resulting warnings can be completely disabled in a tool's configuration.  This is a plausible approach if some warnings do not appear to be helpful at all, for example if the warning is about stylistic or conventional aspects, and the code follows a different style / convention.  With a bit of effort it is possible to use such a feature in a way that different configurations can be used for different source files.  Then, different architectural parts can be handled differently, test code can be handled specially etc.
 
@@ -107,19 +107,19 @@ The possibility to suppress specific warnings directly at the location in the co
 Because of these advantages, the possibility to silence false positive warnings by adding suppression comments is very frequently used by developers when applying SCA to their code.
 
 Despite the aforementioned benefits, there are unfortunately also some severe drawbacks of adding suppression comments to the source code:
-* The comments add clutter to the code.  This would be bad enough even if the comments would provide some useful information to a human reader.  But, as the examples show, the suppression comments are often not human readable at all.  The problem gets worse when more checks are activated, particularly the more checks are activated that indicate code constructs which "typically" are problematic.  There are examples for code pieces where the amount of suppression comments severely reduces the code's readability.  My impression is that there is also more hesitation to perform refactoring on code with lots of suppression comments...
-* This problem gets worse if several SCA tools are used, because the suppression comments have to be added for each tool separately as there is no standard.  Adding a new tool to a team's process or switching between tools gets more difficult each time.  Dropping a tool and cleaning the code from the suppression warnings of the dismissed tool is a horror.
+* The comments add clutter to the code.  This would be bad enough even if the comments would provide some useful information to a human reader.  But, as the examples show, the suppression comments are often not human readable at all.  The problem gets worse when more checks of the SCA tools are activated.  Often a single line of code is addressed by several SCA warnings.  There are examples for code pieces where the amount of suppression comments severely reduces the code's readability.  My impression is that there is also more hesitation to perform refactoring on code with lots of suppression comments...
+* This problem gets worse if several SCA tools are used, because the suppression comments have to be added for each tool separately, as there is no standard for suppression comments.  Adding a new tool to a team's process or switching between tools gets more difficult each time.  Dropping a tool and cleaning the code from the suppression warnings of the dismissed tool is a horror.
 * Once in the code, the comments tend to stay untouched.  This is also because they do not convey their meaning to the developers, who can not easily maintain them together with the associated code.  As a consequence, the comments can get outdated:
   * Possibly the code construct that caused the warning has disappeared due to a code change.
   * The tool configuration may have changed such that the respective check is no longer active.
-  * The code may have changed such that now the false positive has become a true positive.  This is the worst situation, because despite of the fact that the SCA tool could in principle detect the problem, no warning will be shown due to the suppression comment.  Moreover, this can even fool a human reviewer who detects the problem, but sees that specific suppression comment.
+  * The code may have changed such that now the false positive has become a true positive.  This is the worst situation, because despite of the fact that the SCA tool could in principle detect the problem, no warning will be shown due to the suppression comment.  Moreover, this can even fool a human reviewer who detects the problem, but sees that specific suppression comment and assumes the author of the code already was aware of the problem.
 
 Particularly that last scenario with the suppressed true positive warning due to the outdated suppression comment makes it clear that, in case of changes to the code, existing suppression comments should be revoked and the code should be checked again.  Sad to say, I have never seen this happen in practice.
 
 
 ### Conclusion
 
-While static code analysis is an extremely helpful quality improvement activity, the handling of false positives is still a problem.  Particularly the tendency to have more and more suppression warnings added to the code is a severe drawback: SCA should have the effect that the quality of the code improves - but one important quality dimension, i.e. readability, can actually suffer.
+While static code analysis is an extremely helpful quality improvement activity, the handling of false positives is still a problem.  Particularly the tendency to have more and more suppression comments added to the code is a severe drawback: SCA should have the effect that the quality of the code improves - but one important quality dimension, i.e. readability, can actually suffer.
 
 Therefore, scafaps aims at providing a different and hopefully better approach to handling false positives.
 
@@ -130,7 +130,7 @@ Therefore, scafaps aims at providing a different and hopefully better approach t
 
 The main objective of scafaps is, to make it unnecessary to clutter the source code with suppression comments of the various SCA tools.  The general assumption is, that all the other possibilities of the SCA tools to eliminate false positives are exploited, like, tool configuration files, command line options etc.  Scafaps can then be used to handle the remaining false positives.
 
-The basic idea of scafaps is to maintain some additional information aside of the actual code.  For example, for some source code file `F`, analysed with tool `T` in configuration `C`, there could be a file `F.T.C.suppress`.  Then, the output of the analysis of `F` with SCA tool `T` with configuration `C` would be passed through scafaps, where scafaps would get `F.T.C.suppress` as suppression information.  Scafaps would filter out all warnings that are listed in `F.T.C.suppress`, such that only additional or modified warnings would remain.
+The basic idea of scafaps is to maintain some additional information aside of the actual code.  For example, for some source code file `F`, analyzed with tool `T` in configuration `C`, there could be a file `F.T.C.suppress`.  Then, the output of the analysis of `F` with SCA tool `T` with configuration `C` would be passed through scafaps, where scafaps would get `F.T.C.suppress` as suppression information.  Scafaps would filter out all warnings that are listed in `F.T.C.suppress`, such that only additional or modified warnings would remain.
 
 
 ### Detailed Objectives
