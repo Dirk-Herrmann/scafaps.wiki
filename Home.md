@@ -22,11 +22,11 @@ The scafaps workflow is simple:
 
 ## How to prepare the reference
 
-In a way, scafaps is not much more than a diff.  You compare the old static code analysis output against the new one.  But, if it was really just a diff, you had a number of problems to take care of:
+In a way, scafaps is not much more than a diff.  You compare the old static code analysis output against the new one.  But, if it was really just a diff, the following problems would lead to annoyance:
 
-* The static code analysis output contains line and column numbers to indicate where the code is located that causes the warning.  Thus, if you add or delete lines before the code that causes the warning, the line number in the sca output will change.  Then, the diff will show differences, although they are not relevant for you.  This would be annoying.
+* The static code analysis output contains line and column numbers to indicate where the code is located that causes the warning.  Thus, if you add or delete lines before the code that causes the warning, the line number in the sca output will change.  Then, the diff will show differences, although they are not relevant for you.
 
-* Similarly, indentation may change (or whitespace in general), typos in comments may be fixed, string contents may be change etc.  Since many sca tools print the offending code, all these changes would lead to differences which may not be relevant for the diff.
+* Similarly, indentation may change (or whitespace in general), typos in comments may be fixed, string contents may be changed etc.  Since many sca tools print the offending code, all these changes would lead to differences which may not be relevant for the diff.
 
 Therefore, the reference is not stored as the plain output of the sca run.  Instead, the output is taken, converted into regular expressions, and then stored.  Line numbers are converted into regular expressions for line numbers.  Strings are converted into regular expressions for arbitrary character sequences enclosed in quotes.  Comments are converted into regular expressions for arbitrary character sequences enclosed between, say, "/*" and "*/" (for C, C++, Java etc.).
 
@@ -44,13 +44,13 @@ You run the static code analysis tool and store the output.  Simplified, you do 
 
 `bash> sca-tool my-code.c > my-code.c.suppress`
 
-The file `my-code.c.suppress` is the initial version of the reference.  You can store the reference files whereever you like, possibly in a dedicated directory tree.  As of now, the reference is just the exact output of the static code analysis tool.  You now can manually edit the reference file, or you can use the small helper tool `regexpify.sh` that is part of scafaps.
+The file `my-code.c.suppress` is the initial version of the reference.  You can store the reference files wherever you like, possibly in a dedicated directory tree.  As of now, the reference is just the exact output of the static code analysis tool.  You now can manually edit the reference file, or you can use the small helper tool `regexpify.sh` that is part of scafaps.
 
 The tool `regexpify.sh` reads lines from stdin and prints them as regular expressions to stdout.  You have some control about what kind of conversions `regexpify.sh` performs.  You can decide that it converts concrete numbers (like, "42") into regular expressions for numbers (like, "[0-9]+").  This way, the reference gets robust against line number changes - but beware, other numbers, like constants in the code, are also transformed.  Or, you can decide that it converts some concrete white space at the beginning of a line into a regular expression for white space.  This makes the reference robust against indentation changes:
 
-`bash> regexpify.sh < my-code.c.suppress > my-code.c.suppress2`
+`bash> regexpify.sh --indent --nums < my-code.c.suppress > my-code.c.suppress2`
 
-In any case, you may want to edit `my-code.c.suppress`, because there will likely be more possibilities to make things more abstract.
+But, even with the help of `regexpify.sh` you may still want to edit `my-code.c.suppress`, because there will likely be more possibilities to make things more abstract.
 
 When you are done, the following run of your sca-tool should show basically no output (except for a short summary from scafaps) - at least if you have not made any modifications to your code:
 
