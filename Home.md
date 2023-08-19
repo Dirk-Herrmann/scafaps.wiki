@@ -20,7 +20,7 @@ The scafaps workflow is simple:
 4. Sometimes you will have to update your reference as well, to incorporate new false positives, or delete some which do not appear any more because the respective code has been deleted.
 
 
-## How to store the reference
+## How to prepare the reference
 
 In a way, scafaps is not much more than a diff.  You compare the old static code analysis output against the new one.  But, if it was really just a diff, you had a number of problems to take care of:
 
@@ -62,3 +62,18 @@ But, even in case of modifications of your code, you may still not see no more o
 * Lines starting with "-" indicate that there is some part of the reference for which there was no counterpart in the output of the static code analysis tool.
 
 And, that's basically it.  More information can be found by calling the tools `regexpify.sh` and `scafaps.py` with `-h` or `--help`.
+
+
+# Hints
+
+In practice you could have
+
+* several static code analysis tools in use
+* maybe the same tool in different versions
+* different configurations in which you run the tools
+
+This can be handled by storing different reference files.  You can use some naming convention for the file names, like:
+
+`<original-file-name>.<tool-name>.<tool-version>.<tool-config>.suppress`
+
+For example, `my-app.cpp.clang-tidy.16-0.full-config.suppress`.  While this is in principle possible, you will have to define an approach for yourself where things don't get out of hand.  Scafaps is just a tool - whether you take the hammer to hit the nail or your thumb is up to you.
