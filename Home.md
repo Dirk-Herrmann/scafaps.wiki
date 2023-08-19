@@ -2,7 +2,7 @@
 
 scafaps is a small set of tools that support a different approach to suppress false positives from static code analysis tools.  If you need a bit more background on this to understand what scafaps is for, I encourage you to read the [motivation](https://github.com/Dirk-Herrmann/scafaps/wiki/Motivation) page.
 
-Scafaps shall make it possible for you to live with remaining false positives from static code analysis.  That is, you shall not feel the need to take awkward measures to get rid of those warnings: No need to "fix" code that does not need fixing, no need to add cryptic suppression comments into your code, etc.
+Scafaps shall make it possible for you to live with remaining false positives from static code analysis.  That is, you shall not feel the need to take awkward measures to get rid of those warnings: No need to "fix" code that does not need fixing, no need to add cryptic suppression comments to your code, etc.
 
 
 # The scafaps approach
@@ -11,11 +11,11 @@ Scafaps shall make it possible for you to live with remaining false positives fr
 
 The scafaps workflow is simple:
 
-1. You take your code (call this your version #1), run static code analysis and fix what is worth fixing - but not more.  This results in your code version #2.  When running static code analysis over your code version #2 there will be some remaining warnings - those that you have decided not to be fixed.
+1. You take your code (call this your version #1), run static code analysis (with a plausible configuration) and fix what is worth fixing - but not more.  This results in your code version #2.  When running static code analysis over your code version #2 there will be some remaining warnings - those that you have decided not to fix.
 
-2. You store the output of the static code analysis for your code version #2 as a reference.  (In fact, you modify it a bit, but we come to that later.)  The reference will still contain the warnings which you have not fixed and which you have classified as false positives.  You don't want to see these futures any more with future runs of the static code analysis.
+2. You store the output of the static code analysis for your code version #2 as a reference.  (In fact, you modify it a bit, but we come to that later.)  The reference will still contain the warnings which you have not fixed and which you have classified as false positives.  You don't want to see these warnings any more during future runs of the static code analysis.
 
-3. Whenever you make further changes to your code (resulting in version #3, #4 etc.), you run the static code analysis again.  The output of these runs of the static code analysis are compared (with the help of scafaps) against your stored reference.  Scafaps will suppress the warnings from the reference _and will only show differences that pop up due to your changes_.
+3. Whenever you make further changes to your code (resulting in versions #3, #4 etc.), you run the static code analysis again.  The output of these runs of the static code analysis are compared (with the help of scafaps) against your stored reference.  Scafaps will suppress the warnings from the reference _and will only show differences that pop up due to your changes_.
 
 4. Sometimes you will have to update your reference as well, to incorporate new false positives, or delete some which do not appear any more because the respective code has been deleted.
 
