@@ -24,18 +24,18 @@ The scafaps workflow is simple:
 
 In a way, scafaps is not much more than a diff.  You compare the old static code analysis output against the new one.  But, if it was really just a diff, you had a number of problems to take care of:
 
-* The static code analysis output contains line and column numbers to indicate where the code is located that causes the warning.  Thus, if you add or delete lines before the code that causes the warning, the line number in the sca output will change.  Then, the diff will show differences, although they are not relevant for you.
+* The static code analysis output contains line and column numbers to indicate where the code is located that causes the warning.  Thus, if you add or delete lines before the code that causes the warning, the line number in the sca output will change.  Then, the diff will show differences, although they are not relevant for you.  This would be annoying.
 
 * Similarly, indentation may change (or whitespace in general), typos in comments may be fixed, string contents may be change etc.  Since many sca tools print the offending code, all these changes would lead to differences which may not be relevant for the diff.
 
 Therefore, the reference is not stored as the plain output of the sca run.  Instead, the output is taken, converted into regular expressions, and then stored.  Line numbers are converted into regular expressions for line numbers.  Strings are converted into regular expressions for arbitrary character sequences enclosed in quotes.  Comments are converted into regular expressions for arbitrary character sequences enclosed between, say, "/*" and "*/" (for C, C++, Java etc.).
 
-The reference is, summarized, not lines of plain text to compare against, but lines of regular expressions to match against.
+The reference is, summarized, not lines of plain text to _compare_ against, but lines of regular expressions to _match_ against.
 
 
 ## What scafaps really does
 
-What scafaps really does is, to perform something like a diff, but more general.  A diff shows if two lines are not _equal_.  Scafaps, however, shows if the regexp from the reference and the line from the new run of the static code analysis tool do not _match_.  Both diff and scafaps try finding a small set of differences.
+What scafaps really does is to perform something like a diff, but more general.  A diff shows if two lines are not _equal_.  Scafaps, however, shows if the regexp from the reference and the line from the new run of the static code analysis tool do not _match_.  Both diff and scafaps try finding a small set of differences.
 
 
 # How to use it
