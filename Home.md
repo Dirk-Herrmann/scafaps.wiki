@@ -75,7 +75,7 @@ To match against output lines from the static code analysis that start with `#`,
 
 ## Suppression files as executables
 
-Since lines in the reference file that start with `#´ are comments, you can make your reference file an executable by setting the execute permission on the file and adding a shebang line to the top:
+Since lines in the reference file that start with `#` are comments, you can make your reference file an executable by setting the execute permission on the file and adding a shebang line to the top:
 
 `#!/usr/bin/env scafaps.py`
 
