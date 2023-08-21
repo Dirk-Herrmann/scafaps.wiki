@@ -70,7 +70,7 @@ And, that's basically it.  More information can be found by calling the tools `r
 
 Lines in the reference file that start with a '#' are comment lines.  This allows you to give an explanation why you want to suppress certain warnings.  In most cases it is certainly better if it is apparent from the source code why a certain construct is intentionally used.  There are, however, cases where some commenting is helpful in the reference file.  One such scenario is when the static code analysis is buggy and creates warnings about constructs that simply are not present in the code.
 
-To match against output lines from the static code analysis that start with '#', like '# some source code comment', you can create a matching regexp simply by puttint the '#' between braces, like '[#] some source code comment'.  The tool 'regexpify.sh' will do this automatically for you.
+To match against output lines from the static code analysis that start with '#', like '# some source code comment', you can create a matching regexp simply by putting the '#' between braces, like '[#] some source code comment'.  The tool 'regexpify.sh' will do this automatically for you.
 
 
 ## Suppression files as executables
