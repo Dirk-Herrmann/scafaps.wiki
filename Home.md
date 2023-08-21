@@ -42,26 +42,42 @@ What scafaps really does is to perform something like a diff, but more general. 
 
 You run the static code analysis tool and store the output.  Simplified, you do the following:
 
-`bash> sca-tool my-code.c > my-code.c.suppress`
+`bash> sca-tool my-code.c > my-code.c.suppress.tmp`
 
-The file `my-code.c.suppress` is the initial version of the reference.  You can store the reference files wherever you like, possibly in a dedicated directory tree.  As of now, the reference is just the exact output of the static code analysis tool.  You now can manually edit the reference file, or you can use the small helper tool `regexpify.sh` that is part of scafaps.
+The file `my-code.c.suppress.tmp` is the initial version of the reference.  As of now, the reference is just the exact output of the static code analysis tool.  You now can manually edit the reference file, or you can use the small helper tool `regexpify.sh` that is part of scafaps.
 
 The tool `regexpify.sh` reads lines from stdin and prints them as regular expressions to stdout.  You have some control about what kind of conversions `regexpify.sh` performs.  You can decide that it converts concrete numbers (like, "42") into regular expressions for numbers (like, "[0-9]+").  This way, the reference gets robust against line number changes - but beware, other numbers, like constants in the code, are also transformed.  Or, you can decide that it converts some concrete white space at the beginning of a line into a regular expression for white space.  This makes the reference robust against indentation changes:
 
-`bash> regexpify.sh --indent --nums < my-code.c.suppress > my-code.c.suppress2`
+`bash> regexpify.sh --indent --nums < my-code.c.suppress.tmp > my-code.c.suppress`
 
-But, even with the help of `regexpify.sh` you may still want to edit `my-code.c.suppress`, because there will likely be more possibilities to make things more abstract.
+But, even after processing with `regexpify.sh` you may still want to edit `my-code.c.suppress`, because there will likely be more possibilities to make things more abstract.  The final version of `my-code.c.suppress` should be put under version control.  You can store the reference files wherever you like, possibly in a dedicated directory tree.
 
-When you are done, the following run of your sca-tool should show basically no output (except for a short summary from scafaps) - at least if you have not made any modifications to your code:
+For a properly written reference file `my-code.c.suppress`, the following run of your sca-tool should show basically no output (except for a short summary from scafaps) - at least if you have not made any modifications to your code:
 
 `bash> sca-tool my-code.c | scafaps.py my-code.c.suppress`
 
-But, even in case of modifications of your code, you may still not see no more output - if no additional warnings appear, if no warnings disappear, if the order or warnings stays etc.  Otherwise, you will see some diff-like output from scafaps.  This output has the following structure:
+But, even in case of modifications of your code, you may still not see further output - if no additional warnings appear, if no warnings disappear, if the order or warnings stays etc.  Otherwise, you will see some diff-like output from scafaps.  This output has the following structure:
 
 * Lines starting with "+" indicate that there is something additional in the output of the static code analysis tool.
 * Lines starting with "-" indicate that there is some part of the reference for which there was no counterpart in the output of the static code analysis tool.
 
 And, that's basically it.  More information can be found by calling the tools `regexpify.sh` and `scafaps.py` with `-h` or `--help`.
+
+
+# Features
+
+## Comment lines
+
+Lines in the reference file that start with a '#' are comment lines.  This allows you to give an explanation why you want to suppress certain warnings.  In most cases it is certainly better if it is apparent from the source code why a certain construct is intentionally used.  There are, however, cases where some commenting is helpful in the reference file.  One such scenario is when the static code analysis is buggy and creates warnings about constructs that simply are not present in the code.
+
+To match against output lines from the static code analysis that start with '#', like '# some source code comment', you can create a matching regexp simply by puttint the '#' between braces, like '[#] some source code comment'.  The tool 'regexpify.sh' will do this automatically for you.
+
+
+## Suppression files as executables
+
+Since lines in the reference file that start with '#' are comments, you can make your reference file an executable by setting the execute permission on the file and adding a shebang line to the top:
+
+`#!/usr/bin/env scafaps.py`
 
 
 # Hints
