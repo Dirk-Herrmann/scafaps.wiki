@@ -28,7 +28,7 @@ In a way, scafaps is not much more than a diff.  You compare the old static code
 
 * Similarly, indentation may change (or whitespace in general), typos in comments may be fixed, string contents may be changed etc.  Since many sca tools print the offending code, all these changes would lead to differences which may not be relevant for the diff.
 
-Therefore, the reference is not stored as the plain output of the sca run.  Instead, the output is taken, converted into regular expressions, and then stored.  Line numbers are converted into regular expressions for line numbers.  Strings are converted into regular expressions for arbitrary character sequences enclosed in quotes.  Comments are converted into regular expressions for arbitrary character sequences enclosed between, say, "/*" and "*/" (for C, C++, Java etc.).
+Therefore, the reference is not stored as the plain output of the sca run.  Instead, the output is taken, converted into regular expressions, and then stored.  Line numbers are converted into regular expressions for line numbers.  Strings are converted into regular expressions for arbitrary character sequences enclosed in quotes.  Comments are converted into regular expressions for arbitrary character sequences enclosed between, say, "/\*" and "\*/" (for C, C++, Java etc.).
 
 The reference is, summarized, not lines of plain text to _compare_ against, but lines of regular expressions to _match_ against.
 
@@ -56,7 +56,7 @@ For a properly written reference file `my-code.c.suppress`, the following run of
 
 `bash> sca-tool my-code.c | scafaps.py my-code.c.suppress`
 
-But, even in case of modifications of your code, you may still not see further output - if no additional warnings appear, if no warnings disappear, if the order or warnings stays etc.  Otherwise, you will see some diff-like output from scafaps.  This output has the following structure:
+But, even in case of modifications of your code, you may still not see further output - if no additional warnings appear, if no warnings disappear, if the order of warnings stays etc.  Otherwise, you will see some diff-like output from scafaps.  This output has the following structure:
 
 * Lines starting with `+` indicate that there is something additional in the output of the static code analysis tool.
 * Lines starting with `-` indicate that there is some part of the reference for which there was no counterpart in the output of the static code analysis tool.
@@ -92,4 +92,4 @@ This can be handled by storing different reference files.  You can use some nami
 
 `<original-file-name>.<tool-name>.<tool-version>.<tool-config>.suppress`
 
-For example, `my-app.cpp.clang-tidy.16-0.full-config.suppress`.  While this is in principle possible, you will have to define an approach for yourself where things don't get out of hand.  Scafaps is just a tool - whether you take the hammer to hit the nail or your thumb is up to you.
+For example, `my-app.cpp.clang-tidy.16-0.full-config.suppress`.  While this is in principle possible, you will have to define an approach for yourself where things don't get out of hand.  Scafaps is just a tool - whether you use the hammer to hit the nail or your thumb is up to you.
