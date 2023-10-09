@@ -82,6 +82,18 @@ Since lines in the reference file that start with `#` are comments, you can make
 
 # Hints
 
+## Don't overuse suppression
+
+It is best to consider scafaps as a last resort to get rid of messages.  The following approaches should be used first:
+
+* Configure your SCA tools to deactivate checks that make no sense in your context.  Some tools provide advanced configuration options that allow to deactivate specific checks under defined circumstances.  For example, C/C++ checks could be deactivated for system header files or external header files in general, or checks can be deactivated when occurring in a macro context etc.
+* Analyze the SCA warnings and fix your code where this is appropriate.
+
+This way the number of remaining false positives should already be fairly small - hopefully even zero for many files.
+
+
+## More complex SCA environments
+
 In practice you could have
 
 * several static code analysis tools in use
@@ -93,3 +105,10 @@ This can be handled by storing different reference files.  You can use some nami
 `<original-file-name>.<tool-name>.<tool-version>.<tool-config>.suppress`
 
 For example, `my-app.cpp.clang-tidy.16-0.full-config.suppress`.  While this is in principle possible, you will have to define an approach for yourself where things don't get out of hand.  Scafaps is just a tool - whether you use the hammer to hit the nail or your thumb is up to you.
+
+
+## No need for dummy suppression files
+
+As described above, ideally you would not even have any remaining false positives for many files.  When automating your static code analyses, you would, however, want to have a uniform integration of scafaps.
+
+To keep you from having to add dummy suppressions files just to have a suppression file matching every source file, scafaps offers the `--suppressions-file-not-found` option, which can be given the values `error` (the default) and `empty`.  When choosing `empty`, you can provide a suppressions file name even if the corresponding file does not exist.  Scafaps will then handle this case as if an empty suppressions file was provided.
