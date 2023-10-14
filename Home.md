@@ -107,8 +107,8 @@ This can be handled by storing different reference files.  You can use some nami
 For example, `my-app.cpp.clang-tidy.16-0.full-config.suppress`.  While this is in principle possible, you will have to define an approach for yourself where things don't get out of hand.  Scafaps is just a tool - whether you use the hammer to hit the nail or your thumb is up to you.
 
 
-## No need for dummy suppression files
+## No need for dummy suppressions files
 
 As described above, ideally you would not even have any remaining false positives for many files.  When automating your static code analyses, you would, however, want to have a uniform integration of scafaps.
 
-To keep you from having to add dummy suppressions files just to have a suppression file matching every source file, scafaps offers the `--suppressions-file-not-found` option, which can be given the values `error` (the default) and `empty`.  When choosing `empty`, you can provide a suppressions file name even if the corresponding file does not exist.  Scafaps will then handle this case as if an empty suppressions file was provided.
+To keep you from having to add dummy suppressions files just to have a suppression file matching every source file, scafaps offers the `--suppressions-file-not-found` option, which allows you to define the behavior for the case that the suppressions file can not be found.  The choices for `--suppressions-file-not-found` are `error` (the default), `empty` and `pass`.  When choosing `empty`, Scafaps will handle a non-existing suppressions file as an empty suppressions file.  When choosing `pass`, in case of a non-existing suppressions file scafaps will simply copy the input to the output.
