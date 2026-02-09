@@ -80,6 +80,11 @@ Since lines in the reference file that start with `#` are comments, you can make
 `#!/usr/bin/env scafaps.py`
 
 
+## Context, coloring etc.
+
+Scafaps itself does not have any dedicated options for adding context lines or coloring the output.  There are, however some tricks that can be used to achieve that effect.  See section 'Tips and tricks' below.
+
+
 # Hints
 
 ## Don't overuse suppression
@@ -112,3 +117,21 @@ For example, `my-app.cpp.clang-tidy.16-0.full-config.suppress`.  While this is i
 As described above, ideally you would not even have any remaining false positives for many files.  When automating your static code analyses, you would, however, want to have a uniform integration of scafaps.
 
 To keep you from having to add dummy suppressions files just to have a suppression file matching every source file, scafaps offers the `--suppressions-file-not-found` option, which allows you to define the behavior for the case that the suppressions file can not be found.  The choices for `--suppressions-file-not-found` are `error` (the default), `empty` and `pass`.  When choosing `empty`, Scafaps will handle a non-existing suppressions file as an empty suppressions file.  When choosing `pass`, in case of a non-existing suppressions file scafaps will simply copy the input to the output.
+
+
+# Tips and tricks
+
+## Showing also lines that were matched successfully
+
+With verbosity level 1, that is, giving command line option `-v` or `--version` once, scafaps will not only show the differences between the suppressions file and the input, but also the line pairs that match.  The line from the suppressions file is prefixed with '~', and the line from the input file is prefixed with '='.
+
+With the help of `grep` you can make this output more convenient for you.  By piping the `scafaps -v ...` output through `grep -v '^[~]'`, you only get the lines starting with `+`, `-`and `=`, that is, the matched input lines and the differences.  Alternatively, by piping the `scafaps -v ...` output through `grep -v '^[=]'` you get the matched suppression lines and the differences.
+
+
+## Differences with context and colors
+
+Using the `-v` option as described above gives you all matches and differences, discriminated in the output by the first character in each line.  Again, with the help of `grep` you can turn this into an output that shows the differences with some context lines and coloring:
+
+`bash> sca-tool my-code.c | scafaps.py --verbose my-code.c.suppress | grep -v '^[~]' | grep -C 3 '^[-+].*'`
+
+The first `grep` command filters out the suppression lines from the pairs of matching lines.  The second `grep` filters out the lines indicating differences (and colors them according to grep's coloring scheme), plus ensures that there is a context of three lines before and after each section of differences.
