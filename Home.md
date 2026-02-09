@@ -82,7 +82,7 @@ Since lines in the reference file that start with `#` are comments, you can make
 
 ## Context, coloring etc.
 
-Scafaps itself does not have any dedicated options for adding context lines or coloring the output.  There are, however some tricks that can be used to achieve that effect.  See section 'Tips and tricks' below.
+Scafaps itself does not have any dedicated options for adding context lines or coloring the output.  There are, however, some tricks that can be used to achieve that effect.  See section 'Tips and tricks' below.
 
 
 # Hints
