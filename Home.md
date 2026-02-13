@@ -135,3 +135,13 @@ Using the `-v` option as described above gives you all matches and differences, 
 `bash> sca-tool my-code.c | scafaps.py --verbose my-code.c.suppress | grep -v '^[~]' | grep -C 3 '^[-+].*'`
 
 The first `grep` command filters out the suppression lines from the pairs of matching lines.  The second `grep` filters out the lines indicating differences (and colors them according to grep's coloring scheme), plus ensures that there is a context of three lines before and after each section of differences.
+
+An even more sophisticated solution is the following:
+
+```
+sca-tool my-code.c | 
+   scafaps.py --verbose my-code.c.suppress | # use --verbose to show all matching line pairs
+   grep -v '^[~]'                          | # from the matching line pairs drop the regexps
+   grep -B 5 -A 2 '^[-+]'                  | # pick the mismatches with some context before and after
+   GREP_COLORS='ms=01;31' grep -E --color=always '^[-].*|$' | # color unmatched regexps in red, and, ...
+   GREP_COLORS='ms=01;32' grep -E --color=always '^[+].*|$'   # ... unmatched sca lines in green
