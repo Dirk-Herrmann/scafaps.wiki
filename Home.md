@@ -143,5 +143,5 @@ sca-tool my-code.c |
    scafaps.py --verbose my-code.c.suppress | # use --verbose to show all matching line pairs
    grep -v '^[~]'                          | # from the matching line pairs drop the regexps
    grep -B 5 -A 2 '^[-+]'                  | # pick the mismatches with some context before and after
-   GREP_COLORS='ms=01;31' grep -E --color=always '^[-].*|$' | # color unmatched regexps in red, and, ...
-   GREP_COLORS='ms=01;32' grep -E --color=always '^[+].*|$'   # ... unmatched sca lines in green
+   GREP_COLORS='ms=01;31' grep -E --color=always '^[+].*|$' | # color unmatched sca lines in red, and, ...
+   GREP_COLORS='ms=01;32' grep -E --color=always '^[-].*|$'   # ... unmatched suppression lines in green
